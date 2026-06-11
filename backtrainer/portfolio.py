@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List, Optional, Union
+from typing import List, Optional
 
 import pandas as pd
 
@@ -34,7 +34,7 @@ class Portfolio:
     def sell(self, frac: float = 1.0) -> None:
         self._sell_pending = frac
 
-    def fill_orders(self, bar: Union[pd.Series, pd.DataFrame]) -> None:
+    def fill_orders(self, bar: pd.Series) -> None:
         price = float(bar["Open"])
 
         if self._buy_pending is not None:
@@ -76,7 +76,7 @@ class Portfolio:
                     self.avg_cost = 0.0
             self._sell_pending = None
 
-    def record_equity(self, bar: Union[pd.Series, pd.DataFrame]) -> float:
+    def record_equity(self, bar: pd.Series) -> float:
         equity = self.cash + self.shares * float(bar["Close"])
         self.equity_history.append(equity)
         return equity

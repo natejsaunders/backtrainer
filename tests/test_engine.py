@@ -85,10 +85,13 @@ class TestBacktest:
     def test_buy_and_hold_equity_tracks_close(self, sample_data, buy_and_hold_strategy):
         bt = Backtest(buy_and_hold_strategy, sample_data, cash=10000)
         result = bt.run()
+        # Bar 0: no fill yet, equity = 10000 (all cash)
+        assert result.equity.iloc[0] == 10000
+        # Fill happens at bar 1 Open=102
         first_trade = result.trades.iloc[0]
         expected_shares = first_trade["shares"]
         cash_left = 10000 - expected_shares * 102.0
-        for i in range(len(sample_data)):
+        for i in range(1, len(sample_data)):
             expected_equity = cash_left + expected_shares * sample_data["Close"].iloc[i]
             assert result.equity.iloc[i] == pytest.approx(expected_equity)
 
